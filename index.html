@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Интерактивная схема: Теория Вероятностей</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card-bg: #1e293b;
+    --accent: #38bdf8;
+    --accent-hover: #0ea5e9;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --success: #22c55e;
+    --warning: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 20px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 { text-align: center; margin-bottom: 30px; color: var(--accent); font-size: 2.2rem; }
+  .topic {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .topic-header {
+    padding: 16px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    user-select: none;
+  }
+  .topic-header:hover { background: rgba(56, 189, 248, 0.1); }
+  .topic-header::after {
+    content: '▼';
+    transition: transform 0.3s;
+    font-size: 0.8rem;
+  }
+  .topic.open .topic-header::after { transform: rotate(180deg); }
+  .topic-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease-out;
+    padding: 0 20px;
+  }
+  .topic.open .topic-content {
+    max-height: 2000px;
+    padding: 0 20px 20px;
+  }
+  .formula-card {
+    background: rgba(255,255,255,0.03);
+    border-left: 3px solid var(--accent);
+    margin: 12px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .formula-card:hover { background: rgba(255,255,255,0.06); transform: translateX(4px); }
+  .formula-title {
+    padding: 12px 16px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .formula-title::after {
+    content: 'Раскрыть';
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.1);
+    padding: 2px 8px;
+    border-radius: 12px;
+  }
+  .formula-details {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    padding: 0 16px;
+  }
+  .formula-card.open .formula-details {
+    max-height: 500px;
+    padding: 0 16px 16px;
+  }
+  .formula-card.open .formula-title::after { content: 'Свернуть'; }
+  .math { font-family: 'Times New Roman', serif; font-style: italic; font-size: 1.1rem; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 4px; }
+  .example {
+    background: rgba(34, 197, 94, 0.1);
+    border-left: 3px solid var(--success);
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 6px;
+  }
+  .comment {
+    background: rgba(245, 158, 11, 0.1);
+    border-left: 3px solid var(--warning);
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 6px;
+    font-size: 0.95rem;
+  }
+  .tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+  .tag-ege { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+  .tag-vuz { background: rgba(168, 85, 247, 0.2); color: #a855f7; }
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.9rem; }
+  th, td { padding: 10px; border: 1px solid var(--border); text-align: left; }
+  th { background: rgba(56, 189, 248, 0.1); }
+  .hidden { display: none; }
+  @media (max-width: 600px) {
+    body { padding: 10px; }
+    h1 { font-size: 1.6rem; }
+    .math { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1> Интерактивная схема: Теория Вероятностей</h1>
+  <p style="text-align:center; color:var(--text-muted); margin-bottom:24px;">Нажмите на раздел, затем на формулу, чтобы увидеть пример и комментарий.</p>
+
+  <!-- ЗАНЯТИЕ 1 -->
+  <div class="topic" onclick="toggleTopic(this)">
+    <div class="topic-header">1. Классическая вероятность и комбинаторика</div>
+    <div class="topic-content">
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">P(A) = m / n</span></div>
+        <div class="formula-details">
+          <div class="example"> Пример: В коробке 5 красных, 3 синих и 2 зелёных шара. P(синий) = 3 / 10 = 0.3.</div>
+          <div class="comment">💡 Комментарий: Классическое определение. Работает только при равновозможных исходах. m — благоприятные, n — общее число исходов.</div>
+          <span class="tag tag-ege">ЕГЭ База / Профиль</span>
+        </div>
+      </div>
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">C<sub>n</sub><sup>k</sup> = n! / (k!(n-k)!)</span></div>
+        <div class="formula-details">
+          <div class="example">🔹 Пример: Случайно выбирают 3 из 10 человек. n = C<sub>10</sub><sup>3</sup> = 120 способов.</div>
+          <div class="comment">💡 Комментарий: Сочетания. Порядок НЕ важен. Используйте, когда выбираете группу/набор без учёта последовательности.</div>
+          <span class="tag tag-ege">ЕГЭ Профиль</span>
+        </div>
+      </div>
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">A<sub>n</sub><sup>k</sup> = n! / (n-k)!</span></div>
+        <div class="formula-details">
+          <div class="example">🔹 Пример: Распределить 3 призовых места среди 8 участников. A<sub>8</sub><sup>3</sup> = 336.</div>
+          <div class="comment">💡 Комментарий: Размещения. Порядок ВАЖЕН. Используйте для распределения мест, паролей, последовательностей.</div>
+          <span class="tag tag-vuz">Вуз / Олимпиады</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЗАНЯТИЕ 2 -->
+  <div class="topic" onclick="toggleTopic(this)">
+    <div class="topic-header">2. Теоремы сложения и умножения. Противоположное событие</div>
+    <div class="topic-content">
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">P(A  B) = P(A) + P(B) - P(A ∩ B)</span></div>
+        <div class="formula-details">
+          <div class="example">🔹 Пример: P(попадание1)=0.7, P(попадание2)=0.8. P(хотя бы одно) = 0.7 + 0.8 - (0.7·0.8) = 0.94.</div>
+          <div class="comment">💡 Комментарий: Для совместных событий. Если события несовместны, P(A∩B)=0 и формула упрощается до суммы.</div>
+          <span class="tag tag-ege">ЕГЭ Профиль</span>
+        </div>
+      </div>
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">P(Ā) = 1 - P(A)</span></div>
+        <div class="formula-details">
+          <div class="example">🔹 Пример: P(прослужит >5 лет)=0.85, P(>10 лет)=0.4. P(от 5 до 10 лет) = 0.85 - 0.4 = 0.45.</div>
+          <div class="comment">💡 Комментарий: Ключевой приём для задач типа «хотя бы один» → 1 - P(ни одного). Экономит время на расчёты.</div>
+          <span class="tag tag-ege">ЕГЭ Профиль</span>
+        </div>
+      </div>
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">P(A  B) = P(A) · P(B)</span></div>
+        <div class="formula-details">
+          <div class="example"> Пример: Три продавца заняты независимо с вероятностью 0.3. P(все заняты) = 0.3³ = 0.027.</div>
+          <div class="comment">💡 Комментарий: Теорема умножения для независимых событий. Независимость означает, что наступление одного не влияет на другое.</div>
+          <span class="tag tag-ege">ЕГЭ Профиль</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЗАНЯТИЕ 3 -->
+  <div class="topic" onclick="toggleTopic(this)">
+    <div class="topic-header">3. Условная вероятность. Формула полной вероятности. Байес</div>
+    <div class="topic-content">
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">P(A|B) = P(A ∩ B) / P(B)</span></div>
+        <div class="formula-details">
+          <div class="example">🔹 Пример: Базовое определение. Вероятность A при условии, что B уже произошло.</div>
+          <div class="comment">💡 Комментарий: Основа для вывода формул Байеса и полной вероятности. Важно не путать P(A|B) и P(B|A).</div>
+          <span class="tag tag-vuz">Вуз / Теорвер</span>
+        </div>
+      </div>
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">P(A) = Σ P(H<sub>i</sub>) · P(A|H<sub>i</sub>)</span></div>
+        <div class="formula-details">
+          <div class="example">🔹 Пример: Две фабрики (70% и 30%). Брак 2% и 5%. P(брак) = 0.7·0.02 + 0.3·0.05 = 0.029.</div>
+          <div class="comment">💡 Комментарий: Формула полной вероятности. Разбиваем сложное событие на непересекающиеся гипотезы (причины).</div>
+          <span class="tag tag-ege">ЕГЭ Профиль</span>
+        </div>
+      </div>
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">P(H<sub>k</sub>|A) = P(H<sub>k</sub>)·P(A|H<sub>k</sub>) / P(A)</span></div>
+        <div class="formula-details">
+          <div class="example"> Пример: 60% юношей (сдают 0.8), 40% девушек (сдают 0.9). Сдал экзамен → P(юноша) = (0.6·0.8)/0.84 ≈ 0.571.</div>
+          <div class="comment">💡 Комментарий: Байес. «Переоценка» вероятности гипотезы после получения новой информации (события A).</div>
+          <span class="tag tag-ege">ЕГЭ Профиль</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЗАНЯТИЕ 4 -->
+  <div class="topic" onclick="toggleTopic(this)">
+    <div class="topic-header">4. Схема Бернулли. Биномиальное распределение</div>
+    <div class="topic-content">
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">P<sub>n</sub>(k) = C<sub>n</sub><sup>k</sup> · p<sup>k</sup> · q<sup>n-k</sup></span></div>
+        <div class="formula-details">
+          <div class="example">🔹 Пример: Монету бросают 5 раз. P(ровно 3 орла) = C<sub>5</sub><sup>3</sup>·(0.5)³·(0.5)² = 10/32 ≈ 0.3125.</div>
+          <div class="comment">💡 Комментарий: Независимые испытания с постоянной вероятностью успеха p. q = 1-p. Порядок успехов не важен.</div>
+          <span class="tag tag-ege">ЕГЭ Профиль</span>
+        </div>
+      </div>
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">(n+1)p - 1 ≤ k<sub>0</sub> ≤ (n+1)p</span></div>
+        <div class="formula-details">
+          <div class="example">🔹 Пример: При n=10, p=0.3 наиболее вероятное число успехов k<sub>0</sub> = 3.</div>
+          <div class="comment">💡 Комментарий: Формула для нахождения наивероятнейшего числа успехов в схеме Бернулли.</div>
+          <span class="tag tag-vuz">Вуз / Олимпиады</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЗАНЯТИЕ 5 -->
+  <div class="topic" onclick="toggleTopic(this)">
+    <div class="topic-header">5. Случайные величины. Математическое ожидание и дисперсия</div>
+    <div class="topic-content">
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">M(X) = Σ x<sub>i</sub> · p<sub>i</sub></span></div>
+        <div class="formula-details">
+          <div class="example"> Пример: Лотерея 100 билетов. Призы: 100р(10шт), 200р(5шт), 1000р(1шт). M = 100·0.1 + 200·0.05 + 1000·0.01 = 30 руб.</div>
+          <div class="comment">💡 Комментарий: Среднее ожидаемое значение. Линейна: M(X+Y)=M(X)+M(Y). Не зависит от зависимости величин.</div>
+          <span class="tag tag-vuz">Вуз / Теорвер</span>
+        </div>
+      </div>
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">D(X) = M(X²) - [M(X)]²</span></div>
+        <div class="formula-details">
+          <div class="example">🔹 Пример: X: -1(0.1), 0(0.6), 2(0.3). M=0.5, M(X²)=1.3 → D=1.3-0.25=1.05. σ=√1.05≈1.025.</div>
+          <div class="comment"> Комментарий: Мера разброса. Для независимых: D(X+Y)=D(X)+D(Y). Константа выносится с квадратом: D(cX)=c²D(X).</div>
+          <span class="tag tag-vuz">Вуз / Теорвер</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЗАНЯТИЕ 6 -->
+  <div class="topic" onclick="toggleTopic(this)">
+    <div class="topic-header">6. Геометрическая вероятность. Деревья. Цепи Маркова</div>
+    <div class="topic-content">
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">P(A) = мера(S) / мера(Ω)</span></div>
+        <div class="formula-details">
+          <div class="example">🔹 Пример: Точка брошена на [0; 2]. P(попадание в (0.5; 1.5)) = 1 / 2 = 0.5.</div>
+          <div class="comment">💡 Комментарий: Когда исходы континуальны. Мера может быть длиной, площадью или объёмом.</div>
+          <span class="tag tag-ege">ЕГЭ Профиль</span>
+        </div>
+      </div>
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">v<sub>n+1</sub> = v<sub>n</sub> · P</span></div>
+        <div class="formula-details">
+          <div class="example">🔹 Пример: Погода: солнечно→солнечно (0.8), пасмурно→солнечно (0.3). Через 2 дня из пасмурного: 0.45.</div>
+          <div class="comment">💡 Комментарий: Цепи Маркова. Вероятность следующего состояния зависит только от текущего. P — матрица переходов.</div>
+          <span class="tag tag-vuz">Вуз / Теорвер</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЗАНЯТИЕ 7 -->
+  <div class="topic" onclick="toggleTopic(this)">
+    <div class="topic-header">7. ЗБЧ. ЦПТ. Распределение Пуассона</div>
+    <div class="topic-content">
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">P(X=k) = (λ<sup>k</sup> e<sup>-λ</sup>) / k!</span></div>
+        <div class="formula-details">
+          <div class="example">🔹 Пример: В среднем 3 звонка/мин. P(ровно 5 звонков) = 3⁵e⁻³ / 120 ≈ 0.101.</div>
+          <div class="comment">💡 Комментарий: Пуассон. Для редких событий при большом n и малом p (λ = np). M(X)=D(X)=λ.</div>
+          <span class="tag tag-vuz">Вуз / Теорвер</span>
+        </div>
+      </div>
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">P(a ≤ X ≤ b) ≈ Φ((b-μ)/σ) - Φ((a-μ)/σ)</span></div>
+        <div class="formula-details">
+          <div class="example">🔹 Пример: n=1000, p=0.02. μ=20, σ≈4.43. P(15≤X≤25) ≈ Φ(1.13) - Φ(-1.13) ≈ 0.742.</div>
+          <div class="comment">💡 Комментарий: ЦПТ (интегральная теорема Муавра-Лапласа). Позволяет заменять биномиальное распределение нормальным при больших n.</div>
+          <span class="tag tag-vuz">Вуз / Теорвер</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЗАНЯТИЕ 8 -->
+  <div class="topic" onclick="toggleTopic(this)">
+    <div class="topic-header">8. Итоговое занятие. Смешанные задачи</div>
+    <div class="topic-content">
+      <div class="formula-card" onclick="toggleFormula(this)">
+        <div class="formula-title"><span class="math">Стратегия решения смешанных задач</span></div>
+        <div class="formula-details">
+          <div class="example">🔹 Пример (ЕГЭ): 15% яиц высшей категории. 1-е хоз: 5%, 2-е: 30%. Найти долю 1-го хоз. → 0.05x + 0.30(1-x) = 0.15 → x=0.6.</div>
+          <div class="comment">💡 Комментарий: Алгоритм: 1) Определить тип вероятности. 2) Выделить гипотезы/исходы. 3) Выбрать формулу. 4) Проверить размерность и здравый смысл (0≤P≤1).</div>
+          <span class="tag tag-ege">ЕГЭ Профиль</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY TABLE -->
+  <h2 style="margin-top:30px; color:var(--accent);">📋 Сводная таблица типов задач</h2>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr><th>Тип задачи</th><th>Ключевая формула</th><th>Маркеры в условии</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Классическая</td><td class="math">P = m/n</td><td>жребий, билеты, наугад из конечного набора</td></tr>
+        <tr><td>Противоположное</td><td class="math">P(Ā) = 1 - P(A)</td><td>«не», «без», «останется», «хотя бы один»</td></tr>
+        <tr><td>Сложение/Умножение</td><td class="math">P(A∪B), P(A∩B)</td><td>«и», «или», «все три», «хотя бы один»</td></tr>
+        <tr><td>Байес / ФПВ</td><td class="math">P(H|A)</td><td>«известно, что», «при условии», «какова вероятность, что причина...»</td></tr>
+        <tr><td>Бернулли</td><td class="math">P<sub>n</sub>(k)</td><td>«ровно k», «не менее», серии независимых испытаний</td></tr>
+        <tr><td>Матожидание</td><td class="math">M(X) = Σx<sub>i</sub>p<sub>i</sub></td><td>«в среднем», «ожидаемый выигрыш»</td></tr>
+        <tr><td>Геометрическая</td><td class="math">P = S<sub>A</sub>/S<sub>Ω</sub></td><td>площадь, длина, отрезок, фигура, «наудачу брошена точка»</td></tr>
+        <tr><td>Пуассон / ЦПТ</td><td class="math">λ<sup>k</sup>e<sup>-λ</sup>/k!</td><td>редкие события, большое n, «телефонная станция», «брак»</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p style="text-align:center; margin-top:24px; color:var(--text-muted); font-size:0.85rem;">© Интерактивный справочник по теории вероятностей. Для подготовки к ЕГЭ и вузовскому курсу.</p>
+</div>
+
+<script>
+  function toggleTopic(el) {
+    el.classList.toggle('open');
+  }
+  function toggleFormula(el) {
+    el.classList.toggle('open');
+  }
+  // Open first topic by default
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelector('.topic').classList.add('open');
+  });
+</script>
+</body>
+</html>
+
